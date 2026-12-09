@@ -394,7 +394,7 @@ function renderOrders() {
       const extra = [];
       if (item.size) extra.push("Size " + item.size);
       if (item.color) extra.push(item.color);
-      if (item.mode === "studio") extra.push("WE DESIGN IT (free)");
+      if (item.mode === "studio") extra.push(((item.designUrls && item.designUrls.length) || item.designUrl) ? "WE DESIGN IT (customer uploaded design)" : "WE DESIGN IT - no design uploaded, confirm on WhatsApp");
       if (item.mode === "self") extra.push("CUSTOMER DESIGNED (extra " + formatPrice(item.designFee || 0) + ")");
 
       const t = document.createElement("b");

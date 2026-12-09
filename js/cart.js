@@ -83,7 +83,7 @@ function itemLines(item) {
   const parts = [];
   if (item.size) parts.push("Size: " + item.size);
   if (item.color) parts.push("Color: " + item.color);
-  if (item.mode === "studio") parts.push("We design it for you (free)");
+  if (item.mode === "studio") parts.push((item.designUrls && item.designUrls.length) ? "Your design uploaded" : "We design it for you - we will confirm on WhatsApp");
   if (item.mode === "self") parts.push("You designed it (design fee " + formatPrice(item.designFee || 0) + " included)");
   return parts.join(" | ");
 }

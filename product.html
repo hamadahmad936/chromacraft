@@ -60,37 +60,15 @@
       </div>
     </div>
 
-    <h3>How do you want your design?</h3>
-    <label><input type="radio" name="mode" value="studio" checked> Design it for me (free)</label>
-    <label><input type="radio" name="mode" value="self"> I will design it myself (<span id="feeText"></span>)</label>
-
-    <!-- OPTION 1: WE DESIGN IT -->
+    <h3>Your design (optional)</h3>
     <div id="studioPanel">
-      <p>Choose your photos (up to 10):</p>
+      <p>If you have a design in your mind, upload it here. If not, no problem - we will make our own design and send it to you on WhatsApp for confirmation before we print.</p>
+      <p>Choose your photos (up to 10) - optional:</p>
       <input type="file" id="studioFiles" accept="image/*" multiple>
       <div id="studioThumbs"></div>
-      <p>Tell us how you want it (style, colors, names, text):</p>
+      <p>Tell us how you want it (style, colors, names, text) - optional:</p>
       <textarea id="studioNotes" rows="4" maxlength="500" placeholder="Example: birthday theme, blue colors, write 'Happy Birthday Ali' at the top"></textarea>
-      <p><b>Before we print, we send you a preview to approve.</b> Nothing is printed until you say yes.</p>
-    </div>
-
-    <!-- OPTION 2: CUSTOMER DESIGNS IT -->
-    <div id="selfPanel" style="display:none">
-      <canvas id="designCanvas" width="500" height="500"></canvas>
-
-      <p>1. Choose your photos (up to 4):</p>
-      <input type="file" id="designFile" accept="image/*" multiple>
-      <p id="photoCount"></p>
-      <p id="warnMsg"></p>
-
-      <div id="controls" style="display:none">
-        <p>2. Tap a photo to select it, then move it with your finger or mouse. Use these buttons on the selected photo:</p>
-        <button id="biggerBtn">Bigger</button>
-        <button id="smallerBtn">Smaller</button>
-        <button id="rotateBtn">Rotate</button>
-        <button id="removeBtn">Remove photo</button>
-        <button id="arrangeBtn">Arrange photos</button>
-      </div>
+      <p><b>Before we print, we send you a preview on WhatsApp to approve.</b> Nothing is printed until you say yes.</p>
     </div>
 
     <p id="totalText"></p>
@@ -108,7 +86,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/imgbb-config.js"></script>
-  <script src="js/fabric.js"></script>
   <script src="js/main.js"></script>
   <script src="js/product.js"></script>
 </body>
