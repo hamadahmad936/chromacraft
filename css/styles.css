@@ -647,6 +647,91 @@ main:has(~ #stickyBar) { padding-bottom: 90px; }
   box-shadow: none;
 }
 
+/* Floating announcement popup: floats over the full page, once per visit */
+#announcePopup {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(20, 18, 31, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: announceFade 0.3s ease both;
+}
+.announce-card {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 36px 28px 30px;
+  text-align: center;
+  background: var(--butter);
+  border: var(--line);
+  border-radius: 20px;
+  box-shadow: 8px 8px 0 var(--magenta);
+  animation: announcePop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.announce-badge {
+  display: inline-block;
+  padding: 4px 16px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  background: var(--magenta);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  transform: rotate(-2deg);
+}
+.announce-pop-text {
+  margin: 18px 0 24px;
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  line-height: 1.25;
+}
+.announce-cta {
+  display: inline-block;
+  margin: 0;
+  padding: 12px 38px;
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--cyan);
+  border: var(--line);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.announce-cta:hover {
+  background: var(--cyan);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.announce-pop-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  font-size: 1.25rem;
+  background: var(--white);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+@keyframes announceFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes announcePop {
+  from { opacity: 0; transform: scale(0.85) translateY(18px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
 .product-card { position: relative; }
 .sale-badge {
   position: absolute;

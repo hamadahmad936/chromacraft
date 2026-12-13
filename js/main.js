@@ -339,12 +339,89 @@ function renderHero() {
 }
 
 // =====================================================================
-//  ANNOUNCEMENT / OFFER BAR (set by the admin in Store settings)
+//  ANNOUNCEMENT / OFFER (set by the admin in Store settings)
+//  Shows as a floating popup over the full page (once per visit), then
+//  stays as a slim bar at the top until the visitor closes that too.
 // =====================================================================
 function buildAnnouncementBar() {
   if (document.getElementById("adminDashboard") || document.getElementById("adminLogin")) return;
   const a = SHOP.announcement || {};
   if (!a.enabled || !a.text) return;
+
+  const popupSeen = sessionStorage.getItem("announcePopupDismissed") === a.text;
+  if (!popupSeen && !document.getElementById("announcePopup")) {
+    setTimeout(function () { showAnnouncementPopup(a); }, 700);
+  } else {
+    showAnnounceBar(a);
+  }
+}
+
+function showAnnouncementPopup(a) {
+  if (document.getElementById("announcePopup")) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "announcePopup";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Announcement");
+
+  const card = document.createElement("div");
+  card.className = "announce-card";
+
+  const badge = document.createElement("span");
+  badge.className = "announce-badge";
+  badge.textContent = "SPECIAL OFFER";
+  card.appendChild(badge);
+
+  const text = document.createElement("div");
+  text.className = "announce-pop-text";
+  text.textContent = a.text;
+  card.appendChild(text);
+
+  function closePopup() {
+    sessionStorage.setItem("announcePopupDismissed", a.text);
+    overlay.remove();
+    document.body.style.overflow = "";
+    document.removeEventListener("keydown", onKey);
+    showAnnounceBar(a);
+  }
+  function onKey(e) { if (e.key === "Escape") closePopup(); }
+
+  if (safeUrl(a.link)) {
+    const cta = document.createElement("a");
+    cta.className = "announce-cta";
+    cta.href = a.link;
+    cta.target = "_blank";
+    cta.rel = "noopener";
+    cta.textContent = "View offer";
+    cta.onclick = closePopup;
+    card.appendChild(cta);
+  } else {
+    const cta = document.createElement("button");
+    cta.className = "announce-cta";
+    cta.textContent = "Got it";
+    cta.onclick = closePopup;
+    card.appendChild(cta);
+  }
+
+  const close = document.createElement("button");
+  close.className = "announce-pop-close";
+  close.setAttribute("aria-label", "Close");
+  close.textContent = "\u00D7";
+  close.onclick = closePopup;
+  card.appendChild(close);
+
+  overlay.appendChild(card);
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) closePopup();
+  });
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
+}
+
+function showAnnounceBar(a) {
+  if (sessionStorage.getItem("announceBarDismissed") === a.text) return;
   if (sessionStorage.getItem("announceDismissed") === a.text) return;
   if (document.getElementById("announceBar")) return;
 
@@ -366,7 +443,7 @@ function buildAnnouncementBar() {
   close.setAttribute("aria-label", "Close");
   close.textContent = "\u00D7";
   close.onclick = function () {
-    sessionStorage.setItem("announceDismissed", a.text);
+    sessionStorage.setItem("announceBarDismissed", a.text);
     bar.remove();
   };
   bar.appendChild(close);
