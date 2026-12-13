@@ -33,6 +33,7 @@ auth.onAuthStateChanged(function (user) {
     loginBox.style.display = "none";
     dashboard.style.display = "block";
     loadProducts();
+    loadServicesAdmin();
     loadOrders();
     loadSettingsForm();
     loadReviewsAdmin();
@@ -298,6 +299,183 @@ async function loadProducts() {
     });
   } catch (e) {
     box.textContent = "Could not load products.";
+    console.error(e);
+  }
+}
+
+// =====================================================================
+//  SERVICES (photo & videography, shown on services.html)
+//  Stored as one document: settings/services, with an "items" array.
+// =====================================================================
+let servicesItems = [];
+let editingServiceId = null;
+
+const svName = document.getElementById("svName");
+const svPrice = document.getElementById("svPrice");
+const svDesc = document.getElementById("svDesc");
+const svActive = document.getElementById("svActive");
+const svPhoto = document.getElementById("svPhoto");
+const saveServiceBtn = document.getElementById("saveServiceBtn");
+const cancelServiceBtn = document.getElementById("cancelServiceEditBtn");
+const serviceMsg = document.getElementById("serviceMsg");
+
+function resetServiceForm() {
+  editingServiceId = null;
+  document.getElementById("serviceFormTitle").textContent = "Add a service";
+  saveServiceBtn.textContent = "Add service";
+  cancelServiceBtn.style.display = "none";
+  document.getElementById("servicePhotoNote").textContent = "";
+  svName.value = "";
+  svPrice.value = "";
+  svDesc.value = "";
+  svActive.checked = true;
+  svPhoto.value = "";
+}
+
+function startServiceEdit(s) {
+  editingServiceId = s.id;
+  document.getElementById("serviceFormTitle").textContent = "Edit service";
+  saveServiceBtn.textContent = "Save changes";
+  cancelServiceBtn.style.display = "inline-block";
+  document.getElementById("servicePhotoNote").textContent = "(leave empty to keep the current photo)";
+  svName.value = s.name || "";
+  svPrice.value = s.priceFrom || "";
+  svDesc.value = s.description || "";
+  svActive.checked = s.active !== false;
+  svPhoto.value = "";
+  serviceMsg.textContent = "";
+  document.getElementById("serviceFormTitle").scrollIntoView();
+}
+
+cancelServiceBtn.addEventListener("click", function () {
+  resetServiceForm();
+  serviceMsg.textContent = "";
+});
+
+async function saveServicesItems() {
+  await db.collection("settings").doc("services").set({
+    items: servicesItems,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+saveServiceBtn.addEventListener("click", async function () {
+  const name = svName.value.trim();
+  const priceFrom = svPrice.value.trim() === "" ? 0 : Number(svPrice.value);
+  const file = svPhoto.files[0];
+
+  if (!name) {
+    serviceMsg.textContent = "Please fill the service name.";
+    return;
+  }
+  if (!editingServiceId && !file) {
+    serviceMsg.textContent = "Please choose a service photo.";
+    return;
+  }
+
+  saveServiceBtn.disabled = true;
+  try {
+    let imageUrl = "";
+    let thumbUrl = "";
+    if (file) {
+      serviceMsg.textContent = "Uploading photo...";
+      const photo = await uploadToImgBBFull(file);
+      imageUrl = photo.url;
+      thumbUrl = photo.thumb;
+    }
+
+    if (editingServiceId) {
+      const s = servicesItems.find(function (x) { return x.id === editingServiceId; });
+      if (s) {
+        s.name = name;
+        s.priceFrom = priceFrom > 0 ? priceFrom : 0;
+        s.description = svDesc.value.trim();
+        s.active = svActive.checked;
+        if (imageUrl) { s.imageUrl = imageUrl; s.thumbUrl = thumbUrl; }
+      }
+      await saveServicesItems();
+      serviceMsg.textContent = "Service updated.";
+    } else {
+      servicesItems.push({
+        id: "sv" + Date.now(),
+        name: name,
+        priceFrom: priceFrom > 0 ? priceFrom : 0,
+        description: svDesc.value.trim(),
+        imageUrl: imageUrl,
+        thumbUrl: thumbUrl,
+        active: svActive.checked
+      });
+      await saveServicesItems();
+      serviceMsg.textContent = "Service added.";
+    }
+    resetServiceForm();
+    loadServicesAdmin();
+  } catch (e) {
+    serviceMsg.textContent = e.message || "Something went wrong.";
+    console.error(e);
+  } finally {
+    saveServiceBtn.disabled = false;
+  }
+});
+
+async function loadServicesAdmin() {
+  const box = document.getElementById("serviceList");
+  box.textContent = "Loading...";
+  try {
+    const doc = await db.collection("settings").doc("services").get();
+    servicesItems = doc.exists ? ((doc.data() || {}).items || []) : [];
+    box.textContent = "";
+    if (!servicesItems.length) {
+      box.textContent = "No services yet. Add your first service above.";
+      return;
+    }
+    servicesItems.forEach(function (s) {
+      const isActive = s.active !== false;
+
+      const row = document.createElement("div");
+      row.style.margin = "10px 0";
+
+      const img = document.createElement("img");
+      img.src = safeUrl(s.thumbUrl || s.imageUrl);
+      img.width = 60;
+      img.style.verticalAlign = "middle";
+      row.appendChild(img);
+
+      const label = document.createElement("span");
+      label.textContent = " " + s.name +
+        (Number(s.priceFrom) > 0 ? " | from " + formatPrice(s.priceFrom) : "") +
+        (isActive ? "" : " | HIDDEN") + " ";
+      row.appendChild(label);
+
+      const edit = document.createElement("button");
+      edit.textContent = "Edit";
+      edit.onclick = function () { startServiceEdit(s); };
+      row.appendChild(edit);
+
+      const toggle = document.createElement("button");
+      toggle.textContent = isActive ? "Hide" : "Show";
+      toggle.onclick = async function () {
+        s.active = !isActive;
+        await saveServicesItems();
+        loadServicesAdmin();
+      };
+      row.appendChild(toggle);
+
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = async function () {
+        if (confirm("Delete " + s.name + "? This cannot be undone.")) {
+          servicesItems = servicesItems.filter(function (x) { return x.id !== s.id; });
+          await saveServicesItems();
+          loadServicesAdmin();
+        }
+      };
+      row.appendChild(del);
+
+      box.appendChild(row);
+    });
+  } catch (e) {
+    box.textContent = "Could not load services.";
     console.error(e);
   }
 }

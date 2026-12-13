@@ -292,6 +292,72 @@ body > #adminLogin, body > #adminDashboard {
   text-align: center;
 }
 
+/* ===== SERVICES PAGE ===== */
+#serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+  margin-top: 20px;
+}
+.service-card {
+  --pop: var(--magenta);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--white);
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 8px 8px 0 var(--pop);
+}
+.service-card:nth-child(3n + 2) { --pop: var(--cyan); }
+.service-card:nth-child(3n + 3) { --pop: var(--butter); }
+.service-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-bottom: var(--line);
+}
+.service-card h3 { margin: 16px 16px 6px; font-size: 1.2rem; }
+.service-card .service-price {
+  align-self: flex-start;
+  margin: 0 16px 10px;
+  padding: 2px 10px;
+  font-weight: 700;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  transform: rotate(-2deg);
+}
+.service-card .service-desc { margin: 0 16px 14px; }
+.service-card .customize-btn {
+  margin: auto 16px 16px;
+  text-align: center;
+  background: var(--cyan);
+}
+.services-empty {
+  grid-column: 1 / -1;
+  padding: 28px;
+  text-align: center;
+  background: var(--butter);
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 8px 8px 0 var(--magenta);
+}
+.services-empty p { margin: 0 auto 16px; }
+
+/* Homepage services teaser */
+.services-teaser {
+  margin: 44px 0 10px;
+  padding: 28px;
+  text-align: center;
+  background: var(--butter);
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 8px 8px 0 var(--magenta);
+}
+.services-teaser p { margin: 0 auto 18px; }
+
 /* ===== PRODUCT PAGE ===== */
 #productPrice {
   display: inline-block;

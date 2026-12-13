@@ -11,6 +11,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://hamadahmad936.github.io/chromacraft/services.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://hamadahmad936.github.io/chromacraft/info.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

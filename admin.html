@@ -118,6 +118,23 @@
     <h2>Your products</h2>
     <div id="productList"></div>
 
+    <h2 id="serviceFormTitle">Add a service</h2>
+    <p>Photo &amp; videography services (wedding, event, shoot). Customers book on WhatsApp.</p>
+    <input id="svName" placeholder="Service name (e.g. Wedding Photography)">
+    <input id="svPrice" type="number" placeholder="Starting price in Rs (e.g. 25000, optional)">
+    <textarea id="svDesc" placeholder="Short description (what is included, hours, team, album...)"></textarea>
+    <label><input type="checkbox" id="svActive" checked> Show this service on the website</label>
+
+    <p>Service photo: <span id="servicePhotoNote"></span></p>
+    <input id="svPhoto" type="file" accept="image/*">
+
+    <button id="saveServiceBtn">Add service</button>
+    <button id="cancelServiceEditBtn" style="display:none">Cancel editing</button>
+    <p id="serviceMsg"></p>
+
+    <h2>Your services</h2>
+    <div id="serviceList"></div>
+
         <h2>Orders</h2>
     <label for="orderFilter">Show:</label>
     <select id="orderFilter">
