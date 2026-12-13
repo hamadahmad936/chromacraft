@@ -569,7 +569,9 @@ header::after {
 }
 #bigCustomizeBtn { margin-top: 16px; }
 .sample-box {
-  margin: 28px 0 90px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 28px auto 90px;
   padding: 18px;
   background: var(--white);
   border: var(--line);
@@ -577,7 +579,10 @@ header::after {
   box-shadow: 6px 6px 0 var(--magenta);
 }
 .sample-box img {
-  max-width: 100%;
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
   border: 2px solid var(--ink);
   border-radius: 10px;
   margin-top: 10px;
