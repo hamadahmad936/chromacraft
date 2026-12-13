@@ -179,6 +179,55 @@ function itemDetails() {
 // ===== OPTIONAL DESIGN PHOTOS (free) =====
 // Photos are optional now: if the customer uploads nothing, we design it
 // ourselves and send the design on WhatsApp for confirmation before printing.
+document.getElementById("studioFiles").addEventListener("change", function (e) {
+  const files = Array.from(e.target.files);
+  e.target.value = "";
+  msg.textContent = "";
+
+  for (const file of files) {
+    if (studioFiles.length >= STUDIO_MAX_PHOTOS) {
+      msg.textContent = "You can add up to " + STUDIO_MAX_PHOTOS + " photos.";
+      break;
+    }
+    if (!file.type.startsWith("image/")) {
+      msg.textContent = "Please choose image files only (JPG or PNG).";
+      continue;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      msg.textContent = "One image is too big. Maximum size is 10 MB.";
+      continue;
+    }
+    studioFiles.push(file);
+  }
+  showStudioThumbs();
+});
+
+function showStudioThumbs() {
+  studioThumbs.textContent = "";
+  studioFiles.forEach(function (file, i) {
+    const box = document.createElement("div");
+    box.style.display = "inline-block";
+    box.style.margin = "6px";
+    box.style.textAlign = "center";
+
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.width = 80;
+    box.appendChild(img);
+    box.appendChild(document.createElement("br"));
+
+    const rm = document.createElement("button");
+    rm.textContent = "Remove";
+    rm.onclick = function () {
+      studioFiles.splice(i, 1);
+      showStudioThumbs();
+    };
+    box.appendChild(rm);
+
+    studioThumbs.appendChild(box);
+  });
+}
+
 async function addItemToCart() {
   const designUrls = [];
   for (let i = 0; i < studioFiles.length; i++) {
