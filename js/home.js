@@ -12,7 +12,18 @@ function typeName(type) {
   return type ? type.charAt(0).toUpperCase() + type.slice(1) : "Other";
 }
 
+function showSkeletons() {
+  grid.textContent = "";
+  for (let i = 0; i < 6; i++) {
+    const sk = document.createElement("div");
+    sk.className = "skeleton-card";
+    sk.innerHTML = '<div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div>';
+    grid.appendChild(sk);
+  }
+}
+
 async function loadProducts() {
+  showSkeletons();
   try {
     const snap = await db.collection("products").orderBy("createdAt", "desc").get();
     allProducts = [];
@@ -73,7 +84,7 @@ function renderProducts() {
     return;
   }
 
-    shown.forEach(function (item) {
+    shown.forEach(function (item, idx) {
     const p = item.data;
 
     const card = document.createElement("a");
@@ -115,6 +126,7 @@ function renderProducts() {
     view.textContent = "View details";
     card.appendChild(view);
 
+    card.style.transitionDelay = Math.min(idx, 8) * 60 + "ms";
     revealOnScroll(card);
     grid.appendChild(card);
   });

@@ -6,6 +6,13 @@
 async function loadServices() {
   const grid = document.getElementById("serviceGrid");
   if (!grid) return;
+  grid.textContent = "";
+  for (let i = 0; i < 3; i++) {
+    const sk = document.createElement("div");
+    sk.className = "skeleton-card";
+    sk.innerHTML = '<div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div>';
+    grid.appendChild(sk);
+  }
   await SHOP_READY;
 
   let items = [];

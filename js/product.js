@@ -268,6 +268,7 @@ async function handleBuy(goToCart) {
         location.href = "cart.html";
         return;
       }
+      flyToCart(btn);
       msg.textContent = "Added to cart! ";
       const link = document.createElement("a");
       link.href = "cart.html";

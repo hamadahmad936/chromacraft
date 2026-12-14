@@ -651,3 +651,40 @@ if (document.readyState === "loading") {
 } else {
   startPage();
 }
+
+// ===== ADD-TO-CART FLY ANIMATION =====
+function flyToCart(fromEl) {
+  const cartLink = document.querySelector('header nav a[href="cart.html"]');
+  const countEl = document.getElementById("cartCount");
+  function bounce() {
+    if (cartLink) {
+      cartLink.classList.remove("cart-bounce");
+      void cartLink.offsetWidth;
+      cartLink.classList.add("cart-bounce");
+    }
+    if (countEl) {
+      countEl.classList.remove("count-pop");
+      void countEl.offsetWidth;
+      countEl.classList.add("count-pop");
+    }
+  }
+  if (!fromEl || !cartLink || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    bounce();
+    return;
+  }
+  const from = fromEl.getBoundingClientRect();
+  const to = cartLink.getBoundingClientRect();
+  const dot = document.createElement("div");
+  dot.className = "fly-dot";
+  dot.textContent = "🛒";
+  dot.style.left = (from.left + from.width / 2 - 17) + "px";
+  dot.style.top = (from.top + from.height / 2 - 17) + "px";
+  document.body.appendChild(dot);
+  requestAnimationFrame(function () {
+    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    dot.style.transform = "translate(" + dx + "px, " + dy + "px) scale(0.35) rotate(20deg)";
+    dot.style.opacity = "0.4";
+  });
+  setTimeout(function () { dot.remove(); bounce(); }, 780);
+}
