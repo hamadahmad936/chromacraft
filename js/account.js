@@ -123,7 +123,7 @@ async function loadMyOrders(user) {
       head.appendChild(document.createTextNode(" - " + methodText(o.paymentMethod)));
       head.appendChild(document.createElement("br"));
       head.appendChild(document.createTextNode(
-        o.deliveryMethod === "pickup" ? "Pickup from the shop" : "Delivered to your address"
+        o.deliveryMethod === "university" ? "Free pickup at university" : (o.deliveryMethod === "pickup" ? "Pickup from the shop" : "Delivered to your address")
       ));
       div.appendChild(head);
 

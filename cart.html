@@ -62,6 +62,7 @@
       <div id="deliveryMethods">
         <label><input type="radio" name="getOrder" value="delivery" checked> Home Delivery</label>
         <label id="pickupOption"><input type="radio" name="getOrder" value="pickup"> Pick up myself (free)</label>
+        <label id="universityOption"><input type="radio" name="getOrder" value="university"> 🎓 Free Pickup at University (students only)</label>
       </div>
 
       <div id="deliveryFields">
@@ -72,6 +73,13 @@
       <div id="pickupInfo" style="display:none">
         <p><b>Pick up from:</b> <span data-shop="address"></span></p>
         <p><b>Hours:</b> <span data-shop="hours"></span></p>
+      </div>
+
+      <div id="universityFields" style="display:none">
+        <p><b>Students:</b> pick up your order free at the university — no delivery charges. Please fill your student details so we can hand the order to the right person. When your order is ready, we will WhatsApp you the pickup time and point. <b>Bring your student ID card and order number at pickup.</b></p>
+        <input id="stuRoll" placeholder="Registration / Roll number (e.g. bsf25001974)">
+        <input id="stuDept" placeholder="Department &amp; semester (e.g. BBA, 3rd semester)">
+        <input id="stuUni" placeholder="University (e.g. University of Education, Faisalabad)">
       </div>
 
       <h3>Payment method</h3>

@@ -552,7 +552,9 @@ function renderOrders() {
     head.appendChild(title);
         const who = document.createElement("span");
     who.style.display = "block";
-    const getWord = o.deliveryMethod === "pickup" ? "PICKUP" : "Delivery to " + (o.city || "") + ", " + o.address;
+    const getWord = o.deliveryMethod === "university"
+      ? "🎓 UNIVERSITY PICKUP (free) | Roll No: " + (o.studentRoll || "-") + " | " + (o.studentDept || "") + (o.studentUniversity ? " | " + o.studentUniversity : "") + " — check student ID card at handover"
+      : (o.deliveryMethod === "pickup" ? "PICKUP" : "Delivery to " + (o.city || "") + ", " + o.address);
     who.textContent = date + " | " + o.name + " | " + o.phone + " | " + getWord;
     head.appendChild(who);
     card.appendChild(head);

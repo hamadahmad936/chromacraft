@@ -5,6 +5,7 @@ const confirmBox = document.getElementById("confirmBox");
 const pickupOption = document.getElementById("pickupOption");
 const deliveryFields = document.getElementById("deliveryFields");
 const pickupInfo = document.getElementById("pickupInfo");
+const universityFields = document.getElementById("universityFields");
 const codOption = document.getElementById("codOption");
 const codLabelText = document.getElementById("codLabelText");
 const manualBox = document.getElementById("manualBox");
@@ -35,13 +36,19 @@ function fillPayDetailsBox(box) {
 
 // ===== DELIVERY METHOD (Home Delivery vs Store Pickup) =====
 function getDeliveryMethod() {
-  if (SHOP.pickupEnabled === false) return "delivery";
   const checked = document.querySelector('input[name="getOrder"]:checked');
-  return checked ? checked.value : "delivery";
+  const value = checked ? checked.value : "delivery";
+  if (value === "pickup" && SHOP.pickupEnabled === false) return "delivery";
+  return value;
+}
+
+function isFreePickup() {
+  const m = getDeliveryMethod();
+  return m === "pickup" || m === "university";
 }
 
 function currentDeliveryFee(subtotal) {
-  return getDeliveryMethod() === "pickup" ? 0 : deliveryFeeFor(subtotal);
+  return isFreePickup() ? 0 : deliveryFeeFor(subtotal);
 }
 
 function applyDeliveryMethodUI() {
@@ -52,10 +59,11 @@ function applyDeliveryMethodUI() {
     pickupOption.style.display = "block";
   }
 
-  const isPickup = getDeliveryMethod() === "pickup";
-  deliveryFields.style.display = isPickup ? "none" : "block";
-  pickupInfo.style.display = isPickup ? "block" : "none";
-  codLabelText.textContent = isPickup ? "Pay Cash at Pickup" : "Cash on Delivery";
+  const methodNow = getDeliveryMethod();
+  deliveryFields.style.display = methodNow === "delivery" ? "block" : "none";
+  pickupInfo.style.display = methodNow === "pickup" ? "block" : "none";
+  universityFields.style.display = methodNow === "university" ? "block" : "none";
+  codLabelText.textContent = isFreePickup() ? "Pay Cash at Pickup" : "Cash on Delivery";
   updateSummary();
 }
 
@@ -177,10 +185,11 @@ function updateSummary() {
   const sub = cartSubtotal();
   const fee = currentDeliveryFee(sub);
   const total = sub + fee;
-  const isPickup = getDeliveryMethod() === "pickup";
+  const methodNow = getDeliveryMethod();
+  const isPickup = isFreePickup();
 
   document.getElementById("sumItems").textContent = formatPrice(sub);
-  document.getElementById("sumDelivery").textContent = isPickup ? "Free (pickup)" : (fee === 0 ? "Free" : formatPrice(fee));
+  document.getElementById("sumDelivery").textContent = methodNow === "university" ? "Free (university pickup)" : (methodNow === "pickup" ? "Free (pickup)" : (fee === 0 ? "Free" : formatPrice(fee)));
   document.getElementById("sumTotal").textContent = formatPrice(total);
   payAmount.textContent = formatPrice(total);
 
@@ -239,6 +248,11 @@ function buildWhatsAppText(order) {
   lines.push("Phone: " + order.phone);
   if (order.deliveryMethod === "pickup") {
     lines.push("Getting order: I will pick it up myself");
+  } else if (order.deliveryMethod === "university") {
+    lines.push("Getting order: Free pickup at university (student)");
+    if (order.studentRoll) lines.push("Registration / Roll No: " + order.studentRoll);
+    if (order.studentDept) lines.push("Department & semester: " + order.studentDept);
+    if (order.studentUniversity) lines.push("University: " + order.studentUniversity);
   } else {
     lines.push("City: " + order.city);
   }
@@ -252,16 +266,16 @@ function buildWhatsAppText(order) {
       (extra.length ? " (" + extra.join(", ") + ")" : "") + " - " + formatPrice(lineTotal(item)));
   });
   lines.push("");
-  lines.push("Delivery: " + (order.deliveryMethod === "pickup" ? "Store pickup (free)" : (order.deliveryFee === 0 ? "Free" : formatPrice(order.deliveryFee))));
+  lines.push("Delivery: " + (order.deliveryMethod === "university" ? "University pickup (free)" : (order.deliveryMethod === "pickup" ? "Store pickup (free)" : (order.deliveryFee === 0 ? "Free" : formatPrice(order.deliveryFee)))));
   lines.push("Total: " + formatPrice(order.total));
   if (order.paymentMethod === "manual") {
     lines.push("Payment: JazzCash / Bank (paid in full), Transaction ID " + order.transactionId);
   } else if (order.advanceAmount > 0) {
-    const payWord = order.deliveryMethod === "pickup" ? "at pickup" : "on delivery";
+    const payWord = order.deliveryMethod === "delivery" ? "on delivery" : "at pickup";
     lines.push("Payment: Cash " + payWord + " with an advance of " + formatPrice(order.advanceAmount) +
       " (Transaction ID " + order.transactionId + "), remaining " + formatPrice(order.remainingAmount) + " " + payWord + ".");
   } else {
-    lines.push("Payment: Cash " + (order.deliveryMethod === "pickup" ? "at pickup" : "on delivery"));
+    lines.push("Payment: Cash " + (order.deliveryMethod === "delivery" ? "on delivery" : "at pickup"));
   }
   return lines.join("\n");
 }
@@ -270,9 +284,15 @@ placeBtn.addEventListener("click", async function () {
   const name = document.getElementById("custName").value.trim();
   const phone = document.getElementById("custPhone").value.trim();
   const deliveryMethod = getDeliveryMethod();
-  const isPickup = deliveryMethod === "pickup";
-  const city = isPickup ? "Pickup" : document.getElementById("custCity").value.trim();
-  const address = isPickup ? "Customer will pick up in person" : document.getElementById("custAddress").value.trim();
+  const isPickup = deliveryMethod !== "delivery";
+  const isUniversity = deliveryMethod === "university";
+  const studentRoll = isUniversity ? document.getElementById("stuRoll").value.trim() : "";
+  const studentDept = isUniversity ? document.getElementById("stuDept").value.trim() : "";
+  const studentUniversity = isUniversity ? document.getElementById("stuUni").value.trim() : "";
+  const city = isUniversity ? "University pickup" : (isPickup ? "Pickup" : document.getElementById("custCity").value.trim());
+  const address = isUniversity
+    ? "Student will pick up at university | Roll No: " + studentRoll + " | " + studentDept + (studentUniversity ? " | " + studentUniversity : "")
+    : (isPickup ? "Customer will pick up in person" : document.getElementById("custAddress").value.trim());
   const proofFile = document.getElementById("proofFile").files[0];
   const method = getMethod();
   const info = currentAdvance();
@@ -288,6 +308,10 @@ placeBtn.addEventListener("click", async function () {
   }
   if (!isPickup && (!city || !address)) {
     orderMsg.textContent = "Please fill your city and address, or choose pickup instead.";
+    return;
+  }
+  if (isUniversity && (!studentRoll || !studentDept)) {
+    orderMsg.textContent = "Please fill your registration / roll number and department & semester, so we can give the order to the right student.";
     return;
   }
   if (phone.replace(/\D/g, "").length < 10) {
@@ -337,6 +361,9 @@ placeBtn.addEventListener("click", async function () {
       city: city,
       address: address,
       deliveryMethod: deliveryMethod,
+      studentRoll: studentRoll,
+      studentDept: studentDept,
+      studentUniversity: studentUniversity,
       items: cart,
       subtotal: subtotal,
       deliveryFee: deliveryFee,
