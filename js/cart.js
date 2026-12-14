@@ -249,7 +249,7 @@ function buildWhatsAppText(order) {
   if (order.deliveryMethod === "pickup") {
     lines.push("Getting order: I will pick it up myself");
   } else if (order.deliveryMethod === "university") {
-    lines.push("Getting order: Free pickup at university (student)");
+    lines.push("Getting order: Free pickup at University of Education, Faisalabad Campus (UE student)");
     if (order.studentRoll) lines.push("Registration / Roll No: " + order.studentRoll);
     if (order.studentDept) lines.push("Department & semester: " + order.studentDept);
     if (order.studentUniversity) lines.push("University: " + order.studentUniversity);
@@ -288,7 +288,7 @@ placeBtn.addEventListener("click", async function () {
   const isUniversity = deliveryMethod === "university";
   const studentRoll = isUniversity ? document.getElementById("stuRoll").value.trim() : "";
   const studentDept = isUniversity ? document.getElementById("stuDept").value.trim() : "";
-  const studentUniversity = isUniversity ? document.getElementById("stuUni").value.trim() : "";
+  const studentUniversity = isUniversity ? "University of Education, Faisalabad Campus" : "";
   const city = isUniversity ? "University pickup" : (isPickup ? "Pickup" : document.getElementById("custCity").value.trim());
   const address = isUniversity
     ? "Student will pick up at university | Roll No: " + studentRoll + " | " + studentDept + (studentUniversity ? " | " + studentUniversity : "")
