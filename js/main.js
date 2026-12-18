@@ -271,7 +271,8 @@ async function uploadToImgBBFull(file) {
   const data = await res.json();
 
   if (!data.success) {
-    throw new Error("Upload failed. Please try again.");
+    const reason = data && data.error && data.error.message ? data.error.message : "";
+    throw new Error("Upload failed" + (reason ? ": " + reason : "") + " Please try again in a little while.");
   }
   const d = data.data;
   return {
