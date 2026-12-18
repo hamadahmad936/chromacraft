@@ -57,6 +57,7 @@ const fSizes = document.getElementById("pSizes");
 const fColors = document.getElementById("pColors");
 const fActive = document.getElementById("pActive");
 const fPhoto = document.getElementById("pPhoto");
+const fPhotoUrl = document.getElementById("pPhotoUrl");
 const fGallery = document.getElementById("pGallery");
 const saveBtn = document.getElementById("saveProductBtn");
 const cancelBtn = document.getElementById("cancelEditBtn");
@@ -184,8 +185,9 @@ saveBtn.addEventListener("click", async function () {
     productMsg.textContent = "Please fill the name, price and guide file name.";
     return;
   }
-  if (!editingId && !file) {
-    productMsg.textContent = "Please choose a product photo.";
+  const photoUrlInput = fPhotoUrl.value.trim();
+  if (!editingId && !file && !photoUrlInput) {
+    productMsg.textContent = "Please choose a product photo, or paste a photo link.";
     return;
   }
 
@@ -206,7 +208,10 @@ saveBtn.addEventListener("click", async function () {
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
-        if (file) {
+        if (photoUrlInput) {
+      data.imageUrl = photoUrlInput;
+      data.thumbUrl = photoUrlInput;
+    } else if (file) {
       productMsg.textContent = "Uploading main photo...";
       const photo = await uploadToImgBBFull(file);
       data.imageUrl = photo.url;
@@ -368,8 +373,9 @@ saveServiceBtn.addEventListener("click", async function () {
     serviceMsg.textContent = "Please fill the service name.";
     return;
   }
-  if (!editingServiceId && !file) {
-    serviceMsg.textContent = "Please choose a service photo.";
+  const servicePhotoUrlInput = document.getElementById("svPhotoUrl").value.trim();
+  if (!editingServiceId && !file && !servicePhotoUrlInput) {
+    serviceMsg.textContent = "Please choose a service photo, or paste a photo link.";
     return;
   }
 
@@ -377,7 +383,10 @@ saveServiceBtn.addEventListener("click", async function () {
   try {
     let imageUrl = "";
     let thumbUrl = "";
-    if (file) {
+    if (servicePhotoUrlInput) {
+      imageUrl = servicePhotoUrlInput;
+      thumbUrl = servicePhotoUrlInput;
+    } else if (file) {
       serviceMsg.textContent = "Uploading photo...";
       const photo = await uploadToImgBBFull(file);
       imageUrl = photo.url;

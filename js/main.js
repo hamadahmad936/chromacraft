@@ -250,17 +250,12 @@ function statusInfo(value) {
 }
 
 // =====================================================================
-//  PHOTO UPLOAD (ImgBB)
+//  PHOTO UPLOAD (ImgBB, with Firebase Storage backup)
+//  ImgBB went down for maintenance on 2026-12-19 and product uploads
+//  stopped with it, so every upload now falls back to our own
+//  Firebase Storage bucket when ImgBB fails for any reason.
 // =====================================================================
-async function uploadToImgBBFull(file) {
-  if (!file) throw new Error("No file selected.");
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Please choose an image file (JPG or PNG).");
-  }
-  if (file.size > 10 * 1024 * 1024) {
-    throw new Error("Image is too big. Maximum size is 10 MB.");
-  }
-
+async function uploadToImgBBHost(file) {
   const formData = new FormData();
   formData.append("image", file);
 
@@ -280,6 +275,39 @@ async function uploadToImgBBFull(file) {
     thumb: d.thumb ? d.thumb.url : d.url,
     medium: d.medium ? d.medium.url : d.url
   };
+}
+
+async function uploadToFirebaseStorage(file) {
+  if (typeof firebase === "undefined" || !firebase.storage) {
+    throw new Error("Backup storage is not available on this page.");
+  }
+  const safeName = (file.name || "photo.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + safeName;
+  const ref = firebase.storage().ref(path);
+  await ref.put(file, { contentType: file.type });
+  const url = await ref.getDownloadURL();
+  return { url: url, thumb: url, medium: url };
+}
+
+async function uploadToImgBBFull(file) {
+  if (!file) throw new Error("No file selected.");
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Please choose an image file (JPG or PNG).");
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error("Image is too big. Maximum size is 10 MB.");
+  }
+
+  try {
+    return await uploadToImgBBHost(file);
+  } catch (imgbbError) {
+    try {
+      return await uploadToFirebaseStorage(file);
+    } catch (storageError) {
+      console.error("ImgBB upload failed:", imgbbError, "Firebase Storage fallback failed:", storageError);
+      throw imgbbError;
+    }
+  }
 }
 
 async function uploadToImgBB(file) {
